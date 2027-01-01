@@ -151,6 +151,7 @@ function modelClass(model) {
   const m = String(model || '').toLowerCase();
   if (m.includes('astra')) return 'pill-astra';
   if (m.includes('opus')) return 'pill-opus';
+  if (m.includes('grok')) return 'pill-grok';
   return 'pill-other';
 }
 
@@ -158,6 +159,7 @@ function toneClass(model) {
   const m = String(model || '').toLowerCase();
   if (m.includes('astra')) return 'tone-astra';
   if (m.includes('opus')) return 'tone-opus';
+  if (m.includes('grok')) return 'tone-grok';
   return 'tone-other';
 }
 
@@ -235,7 +237,8 @@ function filteredGames() {
 
   if (state.model === 'Astra 6.3') list = list.filter((g) => (g.model || '').toLowerCase().includes('astra'));
   else if (state.model === 'Opus 5.6') list = list.filter((g) => (g.model || '').toLowerCase().includes('opus'));
-  else if (state.model === 'other') list = list.filter((g) => !/astra|opus/i.test(g.model || ''));
+  else if (state.model === 'Grok 5') list = list.filter((g) => (g.model || '').toLowerCase().includes('grok'));
+  else if (state.model === 'other') list = list.filter((g) => !/astra|opus|grok/i.test(g.model || ''));
   if (state.mpOnly) list = list.filter((g) => g.multiplayer);
 
   if (q) {
