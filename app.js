@@ -2,6 +2,21 @@
 
 const LS_KEY = 'miGames.userState.v1';
 
+const SVG = {
+  play: '<svg class="ic ic-fill" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+  heart: '<svg class="ic" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+  star: '<svg class="ic ic-fill" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  copy: '<svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  check: '<svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+  edit: '<svg class="ic" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+  trash: '<svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  chevron: '<svg class="ic" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>',
+  bolt: '<svg class="ic" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  globe: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+  cpu: '<svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>',
+  plus: '<svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+};
+
 const CHROME_OPTIMIZE_ITEMS = [
   {
     id: 'chrome-hw-accel',
@@ -56,7 +71,7 @@ let catalog = { updatedAt: '', collections: [], icons: [], platforms: [], games:
 let user = loadUserState();
 
 let state = {
-  tab: 'mag', // 'mag' | 'mine' | 'all' | 'platforms' | 'optimize'
+  tab: 'mag',
   collection: 'all',
   viewMode: localStorage.getItem('miGames.viewMode') || 'grouped',
   sort: localStorage.getItem('miGames.sort') || 'curated',
@@ -178,15 +193,11 @@ function allGamesMerged() {
 
 function allCollectionsMerged() {
   const list = [...(catalog.collections || []), ...(user.customCollections || [])];
-  for (const g of user.customGames) {
-    if (g.collection) list.push(g.collection);
-  }
+  for (const g of user.customGames) if (g.collection) list.push(g.collection);
   return [...new Set(list.filter(Boolean))];
 }
 
-function isLiked(game) {
-  return user.likedIds.includes(game.id);
-}
+function isLiked(game) { return user.likedIds.includes(game.id); }
 
 function toggleLike(gameId) {
   const idx = user.likedIds.indexOf(gameId);
@@ -195,7 +206,7 @@ function toggleLike(gameId) {
     showToast('Noņemts no Maniem favorītiem');
   } else {
     user.likedIds.push(gameId);
-    showToast('Pievienots Maniem favorītiem ❤️');
+    showToast('Pievienots Maniem favorītiem');
   }
   saveUserState();
   render();
@@ -210,11 +221,8 @@ function baseTabGames() {
 
 function sortGames(list) {
   const arr = [...list];
-  if (state.sort === 'newest') {
-    arr.sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
-  } else if (state.sort === 'alpha') {
-    arr.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'lv'));
-  }
+  if (state.sort === 'newest') arr.sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
+  else if (state.sort === 'alpha') arr.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'lv'));
   return arr;
 }
 
@@ -272,11 +280,12 @@ function gameCardHtml(g) {
   const liked = isLiked(g);
   return `
     <article class="card">
-      <a class="card-cover ${hasCover ? '' : toneClass(g.model)}" href="${esc(g.url)}" target="_blank" rel="noopener" title="Atvērt ${esc(g.title)}">
+      <a class="card-cover ${hasCover ? '' : toneClass(g.model)}" href="${esc(g.url)}" target="_blank" rel="noopener" title="Spēlēt ${esc(g.title)}">
         ${hasCover
           ? `<img class="card-cover-img" src="${esc(g.cover)}" alt="${esc(g.title)}" loading="lazy" /><div class="card-cover-gradient"></div>`
           : `<div class="card-cover-placeholder"><img src="icons/${esc(g.icon || 'game.png')}" alt="" /></div>`
         }
+        <div class="cover-play-ring"><span>${SVG.play}</span></div>
         <div class="cover-top-left">
           <span class="pill ${modelClass(g.model)}">${esc(g.model || 'AI')}</span>
           ${g.multiplayer ? '<span class="pill pill-mp">MP</span>' : ''}
@@ -284,13 +293,12 @@ function gameCardHtml(g) {
         </div>
       </a>
       <div class="cover-top-right">
-        ${g.magFavorite && state.tab !== 'mag' ? '<span class="mag-star-badge" title="Mag izlases favorīts">★ Mag</span>' : ''}
-        <button class="heart-btn ${liked ? 'active' : ''}" data-like="${esc(g.id)}" title="${liked ? 'Noņemt no Maniem favorītiem' : 'Saglabāt Manos favorītos'}">${liked ? '♥' : '♡'}</button>
+        ${g.magFavorite && state.tab !== 'mag' ? `<span class="mag-star-badge" title="Mag izlases favorīts">${SVG.star} Mag</span>` : ''}
+        <button class="heart-btn ${liked ? 'active' : ''}" data-like="${esc(g.id)}" title="${liked ? 'Noņemt no Maniem favorītiem' : 'Saglabāt Manos favorītos'}">${SVG.heart}</button>
       </div>
 
       <div class="card-body">
         <div class="card-title-row">
-          <img src="icons/${esc(g.icon || 'game.png')}" alt="" class="card-mini-icon" />
           <div style="min-width:0;flex:1">
             <div class="card-title" title="${esc(g.title)}">${esc(g.title)}</div>
             <div class="card-submeta">
@@ -305,9 +313,9 @@ function gameCardHtml(g) {
         ${(g.tags && g.tags.length) ? `<div class="tag-list">${g.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
 
         <div class="card-footer">
-          <a class="btn btn-play" href="${esc(g.url)}" target="_blank" rel="noopener">▶ Spēlēt</a>
-          <button class="btn-mini" data-copy-url="${esc(g.url)}" title="Kopēt spēles linku">📋</button>
-          ${g.isCustom ? `<button class="btn-mini" data-edit-custom="${esc(g.id)}" title="Rediģēt">✎</button><button class="btn-mini btn-danger-mini" data-del-custom="${esc(g.id)}" title="Dzēst">✕</button>` : ''}
+          <a class="btn btn-play" href="${esc(g.url)}" target="_blank" rel="noopener">${SVG.play}<span>Spēlēt</span></a>
+          <button class="btn-mini" data-copy-url="${esc(g.url)}" title="Kopēt spēles linku">${SVG.copy}</button>
+          ${g.isCustom ? `<button class="btn-mini" data-edit-custom="${esc(g.id)}" title="Rediģēt">${SVG.edit}</button><button class="btn-mini btn-danger-mini" data-del-custom="${esc(g.id)}" title="Dzēst">${SVG.trash}</button>` : ''}
         </div>
       </div>
     </article>
@@ -322,7 +330,7 @@ function renderOptimizeTab() {
   return `
     <div class="opt-wrap">
       <section class="opt-hero">
-        <div class="opt-kicker">⚙ AI Browser Gaming Optimizācija</div>
+        <div class="opt-kicker">${SVG.bolt}<span>AI Browser Gaming Optimizācija</span></div>
         <h2>Gludākas AI 3D pārlūka spēles bez lagiem</h2>
         <p>Uzspied uz jebkuras rindas, lai <b>nokopētu adresi ar 1 klikšķi</b>, ielīmē to Chrome adrešu joslā un iestati norādīto vērtību. Tavi atzīmētie soļi saglabājas šajā pārlūkā.</p>
         <div class="opt-progress-row">
@@ -332,7 +340,7 @@ function renderOptimizeTab() {
       </section>
 
       <section class="opt-section">
-        <div class="opt-sec-title">🌐 1-klikšķa Chrome & Windows iestatījumi (uzspied, lai kopētu)</div>
+        <div class="opt-sec-title">${SVG.globe}<span>1-klikšķa Chrome & Windows iestatījumi (uzspied, lai kopētu)</span></div>
         ${CHROME_OPTIMIZE_ITEMS.map((item) => {
           const checked = Boolean(user.optDone[item.id]);
           return `
@@ -342,7 +350,7 @@ function renderOptimizeTab() {
                 <span class="copy-cmd">${esc(item.cmd)}</span>
                 <span class="copy-desc">${esc(item.desc)}</span>
               </div>
-              <button type="button" class="copy-pill" data-copy-text="${esc(item.cmd)}">📋 ${esc(item.target)}</button>
+              <button type="button" class="copy-pill" data-copy-text="${esc(item.cmd)}">${SVG.copy}<span>${esc(item.target)}</span></button>
             </div>
           `;
         }).join('')}
@@ -350,16 +358,16 @@ function renderOptimizeTab() {
 
       <div class="opt-grid-2">
         <section class="opt-section">
-          <div class="opt-sec-title">🏆 Labākie pārlūki AI spēlēm</div>
+          <div class="opt-sec-title">${SVG.star}<span>Labākie pārlūki AI spēlēm</span></div>
           <ul class="opt-list">
-            <li><span>🥇</span><span><b>#1 Google Chrome</b> — ātrākais WebGPU / WebGL2 / WASM. Tīrs profils bez paplašinājumiem = maks. FPS.</span></li>
-            <li><span>🥈</span><span><b>#2 Microsoft Edge</b> — saudzīgāks RAM, ja paralēli tur daudz atvērtu ciļņu.</span></li>
-            <li><span>🥉</span><span><b>#3 Brave</b> — viegls un ātrs, bet uzmanies, vai <i>Shields</i> nebloķē 3D spēles skaņu vai multiplayer.</span></li>
+            <li><span class="rank-tag">#1</span><span><b>Google Chrome</b> — ātrākais WebGPU / WebGL2 / WASM. Tīrs profils bez paplašinājumiem = maks. FPS.</span></li>
+            <li><span class="rank-tag">#2</span><span><b>Microsoft Edge</b> — saudzīgāks RAM, ja paralēli tur daudz atvērtu ciļņu.</span></li>
+            <li><span class="rank-tag">#3</span><span><b>Brave</b> — viegls un ātrs, bet uzmanies, vai <i>Shields</i> nebloķē 3D spēles skaņu vai multiplayer.</span></li>
           </ul>
         </section>
 
         <section class="opt-section">
-          <div class="opt-sec-title">⚡ NVIDIA Control Panel → chrome.exe</div>
+          <div class="opt-sec-title">${SVG.cpu}<span>NVIDIA Control Panel → chrome.exe</span></div>
           <ul class="opt-list">
             ${EXTRA_OPTIMIZE_CHECKS.map((item) => {
               const checked = Boolean(user.optDone[item.id]);
@@ -375,16 +383,16 @@ function renderOptimizeTab() {
       </div>
 
       <section class="opt-section">
-        <div class="opt-sec-title">🚀 Pro triks: tīrs Chrome spēļu logs (0 paplašinājumu)</div>
+        <div class="opt-sec-title">${SVG.bolt}<span>Pro triks: tīrs Chrome spēļu logs (0 paplašinājumu)</span></div>
         <div class="copy-row">
           <div class="copy-main" data-copy-text="${esc(CLEAN_CHROME_CMD)}">
             <span class="copy-cmd">${esc(CLEAN_CHROME_CMD)}</span>
             <span class="copy-desc">Ielīmē Windows saīsnē vai Win+R — atver tīru, ātru Chrome spēļu profilu bez taviem ikdienas paplašinājumiem un tabiem.</span>
           </div>
-          <button type="button" class="copy-pill" data-copy-text="${esc(CLEAN_CHROME_CMD)}">📋 Kopēt</button>
+          <button type="button" class="copy-pill" data-copy-text="${esc(CLEAN_CHROME_CMD)}">${SVG.copy}<span>Kopēt</span></button>
         </div>
         <div class="opt-tip-box">
-          💡 <b>Kāpēc pirmās 30–60 sekundes reizēm raustās?</b> AI pārlūka spēles pirmajā reizē kompilē grafikas efektus (<i>shaders</i>) tieši spēles laikā. Pēc minūtes tie saglabājas kešā un nākamajās reizēs spēle iet krietni gludāk. Uz 16 GB RAM datoriem pirms spēlēšanas aizver smagos fona tabus!
+          <b>Kāpēc pirmās 30–60 sekundes reizēm raustās?</b> AI pārlūka spēles pirmajā reizē kompilē grafikas efektus (<i>shaders</i>) tieši spēles laikā. Pēc minūtes tie saglabājas kešā un nākamajās reizēs spēle iet krietni gludāk. Uz 16 GB RAM datoriem pirms spēlēšanas aizver smagos fona tabus.
         </div>
       </section>
     </div>
@@ -431,7 +439,7 @@ function render() {
         <article class="card card-plat">
           <div class="card-head">
             <div class="card-title-wrap">
-              <img src="icons/${esc(p.icon || 'compass.png')}" alt="" class="card-icon" />
+              <div class="plat-icon-frame"><img src="icons/${esc(p.icon || 'compass.png')}" alt="" /></div>
               <div style="min-width:0">
                 <div class="card-title">${esc(p.name)}</div>
                 <div class="card-submeta">
@@ -441,20 +449,20 @@ function render() {
                 </div>
               </div>
             </div>
-            ${p.isCustom ? `<button class="btn-mini btn-danger-mini" data-del-plat="${esc(p.id)}" title="Noņemt">✕</button>` : ''}
+            ${p.isCustom ? `<button class="btn-mini btn-danger-mini" data-del-plat="${esc(p.id)}" title="Noņemt">${SVG.trash}</button>` : ''}
           </div>
           <p class="card-desc">${esc(p.description)}</p>
           <div class="card-footer">
-            <a class="btn btn-play" href="${esc(p.url)}" target="_blank" rel="noopener">▶ Atvērt platformu</a>
-            <button class="btn-mini" data-copy-url="${esc(p.url)}" title="Kopēt linku">📋</button>
+            <a class="btn btn-play" href="${esc(p.url)}" target="_blank" rel="noopener">${SVG.play}<span>Atvērt platformu</span></a>
+            <button class="btn-mini" data-copy-url="${esc(p.url)}" title="Kopēt linku">${SVG.copy}</button>
           </div>
         </article>
       `;
     }).join('') + `
       <article class="card card-plat card-add-plat" id="btnAddPlatformCard">
-        <div style="font-size:1.8rem;margin-bottom:6px">＋</div>
+        <div style="margin-bottom:8px">${SVG.plus}</div>
         <strong>Pievienot savu platformu</strong>
-        <span style="font-size:0.82rem;margin-top:4px">Saglabāsies tavā pārlūkā</span>
+        <span style="font-size:0.81rem;margin-top:4px">Saglabāsies tavā pārlūkā</span>
       </article>
     </div>`;
     return;
@@ -466,7 +474,7 @@ function render() {
     main.innerHTML = '';
     empty.classList.remove('hidden');
     empty.innerHTML = state.tab === 'mine'
-      ? `<h3>Tavs favorītu saraksts vēl ir tukšs</h3><p>Spied <b>♡</b> uz jebkuras spēles sadaļā <b>⭐ Mag Favorites</b> vai ielīmē savu spēles linku augšējā joslā!</p>`
+      ? `<h3>Tavs favorītu saraksts vēl ir tukšs</h3><p>Spied sirsniņu uz jebkuras spēles sadaļā <b>Mag Favorites</b> vai ielīmē savu spēles linku augšējā joslā.</p>`
       : `<h3>Pēc šī filtra spēles neatradās</h3><p>Pamēģini notīrīt meklētāju vai izvēlēties „Visas”.</p>`;
     return;
   }
@@ -499,7 +507,7 @@ function render() {
       <section class="shelf-section ${collapsed ? 'collapsed' : ''}">
         <div class="shelf-header" data-toggle-shelf="${esc(name)}">
           <div class="shelf-header-left">
-            <span class="shelf-chevron">▼</span>
+            <span class="shelf-chevron">${SVG.chevron}</span>
             <h2 class="shelf-title">${esc(name)}</h2>
             <span class="shelf-count">${list.length}</span>
           </div>
@@ -516,12 +524,12 @@ async function copyText(text, triggerBtn = null) {
     await navigator.clipboard.writeText(text);
     showToast(`Nokopēts: ${text.length > 48 ? text.slice(0, 48) + '…' : text}`);
     if (triggerBtn && triggerBtn.classList.contains('copy-pill')) {
-      const prev = triggerBtn.textContent;
+      const prev = triggerBtn.innerHTML;
       triggerBtn.classList.add('copied');
-      triggerBtn.textContent = '✓ Nokopēts!';
+      triggerBtn.innerHTML = `${SVG.check}<span>Nokopēts</span>`;
       setTimeout(() => {
         triggerBtn.classList.remove('copied');
-        triggerBtn.textContent = prev;
+        triggerBtn.innerHTML = prev;
       }, 1500);
     }
   } catch {
@@ -529,21 +537,14 @@ async function copyText(text, triggerBtn = null) {
   }
 }
 
-function openModal(id) {
-  $(id).classList.remove('hidden');
-  $(id).setAttribute('aria-hidden', 'false');
-}
-
-function closeModal(id) {
-  $(id).classList.add('hidden');
-  $(id).setAttribute('aria-hidden', 'true');
-}
+function openModal(id) { $(id).classList.remove('hidden'); $(id).setAttribute('aria-hidden', 'false'); }
+function closeModal(id) { $(id).classList.add('hidden'); $(id).setAttribute('aria-hidden', 'true'); }
 
 function renderIconPicker(selected) {
   state.modalIcon = selected || 'game.png';
   const icons = (catalog.icons && catalog.icons.length) ? catalog.icons : ['game.png', 'rocket.png', 'star.png', 'fire.png'];
   $('gameIconPicker').innerHTML = `
-    <div style="font-size:0.78rem;color:#94a3b8;margin-bottom:7px">Ikona</div>
+    <div style="font-size:0.78rem;color:#94a3b8;margin-bottom:7px">Ikona (ja nav pievienots ekrānuzņēmums)</div>
     <div class="icon-options">
       ${icons.map((ic) => `
         <button type="button" class="icon-opt ${ic === state.modalIcon ? 'selected' : ''}" data-pick-icon="${esc(ic)}">
@@ -559,15 +560,9 @@ function updateModalCoverPreview(src) {
   const empty = $('fCoverEmpty');
   const rm = $('btnRemoveCover');
   if (src) {
-    img.src = src;
-    img.classList.remove('hidden');
-    empty.classList.add('hidden');
-    rm.classList.remove('hidden');
+    img.src = src; img.classList.remove('hidden'); empty.classList.add('hidden'); rm.classList.remove('hidden');
   } else {
-    img.src = '';
-    img.classList.add('hidden');
-    empty.classList.remove('hidden');
-    rm.classList.add('hidden');
+    img.src = ''; img.classList.add('hidden'); empty.classList.remove('hidden'); rm.classList.add('hidden');
   }
 }
 
@@ -607,9 +602,7 @@ function saveCustomGame(andOpen = false) {
   let collection = $('fCollection').value;
   if (collection === '__new__') {
     collection = $('fNewCollection').value.trim();
-    if (collection && !user.customCollections.includes(collection)) {
-      user.customCollections.push(collection);
-    }
+    if (collection && !user.customCollections.includes(collection)) user.customCollections.push(collection);
   }
 
   const existingId = $('fId').value;
@@ -665,17 +658,9 @@ function saveCustomGame(andOpen = false) {
 
 // Event Listeners
 document.querySelectorAll('.tab').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    state.tab = btn.dataset.tab;
-    state.collection = 'all';
-    render();
-  });
+  btn.addEventListener('click', () => { state.tab = btn.dataset.tab; state.collection = 'all'; render(); });
 });
-
-$('btnGoOptimize').addEventListener('click', () => {
-  state.tab = 'optimize';
-  render();
-});
+$('btnGoOptimize').addEventListener('click', () => { state.tab = 'optimize'; render(); });
 
 $('searchInput').addEventListener('input', (e) => { state.search = e.target.value; render(); });
 $('modelFilter').addEventListener('change', (e) => { state.model = e.target.value; render(); });
@@ -720,7 +705,7 @@ $('btnQuickSave').addEventListener('click', () => {
     $('quickUrl').value = '';
     state.tab = 'mine';
     render();
-    showToast(`Pievienota Manos favorītos: ${existing.title} ❤️`);
+    showToast(`Pievienota Manos favorītos: ${existing.title}`);
     return;
   }
   const guessed = guessMetaFromUrl(url);
@@ -746,13 +731,12 @@ $('btnQuickSave').addEventListener('click', () => {
   $('quickUrl').value = '';
   state.tab = 'mine';
   render();
-  showToast(`Saglabāta Manos favorītos: ${g.title} ❤️`);
+  showToast(`Saglabāta Manos favorītos: ${g.title}`);
 });
 $('quickUrl').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { e.preventDefault(); $('btnQuickOpen').click(); }
 });
 
-// Export / Import personal favorites
 $('btnExportMine').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(user, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -780,7 +764,6 @@ $('importMineFile').addEventListener('change', async (e) => {
   e.target.value = '';
 });
 
-// Modal forms & Cover upload/paste
 $('fCollection').addEventListener('change', (e) => {
   const isNew = e.target.value === '__new__';
   $('newColInlineWrap').classList.toggle('hidden', !isNew);
@@ -791,16 +774,11 @@ $('btnPickCoverFile').addEventListener('click', () => $('fCoverFile').click());
 $('fCoverFile').addEventListener('change', async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
-  try {
-    state.modalCover = await readSmallCover(file);
-    updateModalCoverPreview(state.modalCover);
-  } catch (err) { showToast(err.message); }
+  try { state.modalCover = await readSmallCover(file); updateModalCoverPreview(state.modalCover); }
+  catch (err) { showToast(err.message); }
   e.target.value = '';
 });
-$('btnRemoveCover').addEventListener('click', () => {
-  state.modalCover = null;
-  updateModalCoverPreview(null);
-});
+$('btnRemoveCover').addEventListener('click', () => { state.modalCover = null; updateModalCoverPreview(null); });
 document.addEventListener('paste', async (e) => {
   if ($('gameModal').classList.contains('hidden')) return;
   const imgItem = Array.from(e.clipboardData?.items || []).find((i) => i.type.startsWith('image/'));
@@ -840,15 +818,9 @@ $('platForm').addEventListener('submit', (e) => {
   showToast('Platforma pievienota!');
 });
 
-// Delegated clicks in mainContent
 $('mainContent').addEventListener('click', (e) => {
   const optChk = e.target.closest('[data-opt-check]');
-  if (optChk) {
-    user.optDone[optChk.dataset.optCheck] = optChk.checked;
-    saveUserState();
-    render();
-    return;
-  }
+  if (optChk) { user.optDone[optChk.dataset.optCheck] = optChk.checked; saveUserState(); render(); return; }
 
   const copyBtn = e.target.closest('[data-copy-text]');
   if (copyBtn) {
@@ -869,17 +841,10 @@ $('mainContent').addEventListener('click', (e) => {
   }
 
   const likeBtn = e.target.closest('[data-like]');
-  if (likeBtn) {
-    e.stopPropagation();
-    return toggleLike(likeBtn.dataset.like);
-  }
+  if (likeBtn) { e.stopPropagation(); return toggleLike(likeBtn.dataset.like); }
 
   const jumpCol = e.target.closest('[data-jump-col]');
-  if (jumpCol) {
-    state.collection = jumpCol.dataset.jumpCol;
-    render();
-    return;
-  }
+  if (jumpCol) { state.collection = jumpCol.dataset.jumpCol; render(); return; }
 
   const editCustom = e.target.closest('[data-edit-custom]');
   if (editCustom) {
@@ -939,7 +904,7 @@ async function init() {
       const d = new Date(catalog.updatedAt);
       const dateStr = d.toLocaleDateString('lv-LV', { day: '2-digit', month: '2-digit', year: 'numeric' });
       const favCnt = (catalog.games || []).filter((g) => g.magFavorite).length;
-      $('updatedLine').textContent = `Mag izlase (${favCnt} spēles) · Atjaunots ${dateStr} · Bez instalēšanas`;
+      $('updatedLine').textContent = `Mag izlase (${favCnt} spēles) · Atjaunots ${dateStr} · Spēlē uzreiz pārlūkā`;
     }
   } catch {
     showToast('Neizdevās ielādēt spēļu katalogu.');

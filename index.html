@@ -21,62 +21,125 @@
   <meta name="twitter:title" content="MI-games · AI Spēļu Pults" />
   <meta name="twitter:description" content="Kurēta AI pārlūka spēļu bibliotēka (Astra 6.3, Opus 5.6 u.c.) ar ekrānuzņēmumiem, Mag Favorites, personīgo sarakstu un PC optimizācijas ceļvedi." />
   <meta name="twitter:image" content="https://magnificolv.github.io/MI-games/og-cover.jpg" />
-  <link rel="icon" type="image/png" href="icons/game.png" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="bg-grid"></div>
   <div class="bg-glow bg-glow-1"></div>
   <div class="bg-glow bg-glow-2"></div>
 
   <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <img src="icons/game.png" alt="" class="brand-icon" />
-        <div>
-          <h1>MI-games <span class="brand-tag">AI Spēļu Pults</span></h1>
-          <p id="updatedLine" class="subtitle">Kurētās AI pārlūka spēles · Bez instalēšanas</p>
-        </div>
-      </div>
+    <!-- Cinematic Next-Gen Hero Header -->
+    <header class="hero-header">
+      <div class="hero-art" aria-hidden="true"></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
 
-      <div class="topbar-right">
-        <button id="btnGoOptimize" class="btn btn-opt-pill" title="Chrome & NVIDIA iestatījumi gludākai spēlēšanai">
-          ⚡ Optimizēt PC <span id="optBadge" class="badge">0/8</span>
-        </button>
-        <button id="btnAddGame" class="btn btn-primary">+ Pievienot savu spēli</button>
+      <div class="hero-content">
+        <div class="hero-brand-row">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="miGrad" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#38BDF8"/>
+                  <stop offset="0.52" stop-color="#34D399"/>
+                  <stop offset="1" stop-color="#A78BFA"/>
+                </linearGradient>
+              </defs>
+              <rect x="1.2" y="1.2" width="33.6" height="33.6" rx="9.5" fill="rgba(8,14,26,0.75)" stroke="url(#miGrad)" stroke-width="1.5"/>
+              <path d="M9.5 23V13.2L14.6 18.8L19.7 13.2V23" stroke="#F8FAFC" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M25.2 13.2V23" stroke="url(#miGrad)" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="25.2" cy="10.1" r="1.4" fill="#34D399"/>
+            </svg>
+          </div>
+          <div class="hero-eyebrow">
+            <span class="pulse-dot"></span>
+            <span>AI Spēļu Pults · 2027</span>
+          </div>
+        </div>
+
+        <h1 class="hero-title">MI-games</h1>
+        <p id="updatedLine" class="hero-sub">Kurēta AI pārlūka spēļu bibliotēka · Bez instalēšanas</p>
+
+        <div class="hero-actions">
+          <button id="btnAddGame" class="btn btn-primary">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Pievienot savu spēli</span>
+          </button>
+          <button id="btnGoOptimize" class="btn btn-opt-pill" title="Chrome & NVIDIA iestatījumi gludākai spēlēšanai">
+            <svg class="ic" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Optimizēt PC</span>
+            <span id="optBadge" class="badge">0/8</span>
+          </button>
+        </div>
       </div>
     </header>
 
-    <!-- Quick-Add / Quick-Open Bar -->
+    <!-- Sleek Command-Palette Quick Bar -->
     <section class="quick-bar">
       <div class="quick-input-wrap">
-        <span class="quick-label">Ātrā pievienošana</span>
+        <svg class="ic quick-ic" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
         <input id="quickUrl" type="url" placeholder="Ielīmē jebkuras AI spēles linku (Spawn, NeonGameWall, X, Vercel…) un spied Enter" autocomplete="off" />
       </div>
       <div class="quick-actions">
-        <button id="btnQuickOpen" class="btn btn-play">▶ Atvērt spēli</button>
-        <button id="btnQuickSave" class="btn btn-secondary">❤️ Manos favorītos</button>
+        <button id="btnQuickOpen" class="btn btn-play">
+          <svg class="ic ic-fill" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span>Atvērt</span>
+        </button>
+        <button id="btnQuickSave" class="btn btn-secondary">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <span>Manos favorītos</span>
+        </button>
       </div>
     </section>
 
     <!-- Main Navigation Tabs -->
     <nav class="nav-row">
       <div class="tabs" role="tablist">
-        <button class="tab active" data-tab="mag">⭐ Mag Favorites <span id="cntMag" class="badge">0</span></button>
-        <button class="tab" data-tab="mine">❤️ Mani favorīti <span id="cntMine" class="badge">0</span></button>
-        <button class="tab" data-tab="all">🎮 Visas spēles <span id="cntAll" class="badge">0</span></button>
-        <button class="tab" data-tab="platforms">🌐 Platformas <span id="cntPlat" class="badge">0</span></button>
-        <button class="tab tab-opt" data-tab="optimize">⚡ Optimizēt PC</button>
+        <button class="tab active" data-tab="mag">
+          <svg class="ic ic-amber" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Mag Favorites</span>
+          <span id="cntMag" class="badge">0</span>
+        </button>
+        <button class="tab" data-tab="mine">
+          <svg class="ic ic-rose" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <span>Mani favorīti</span>
+          <span id="cntMine" class="badge">0</span>
+        </button>
+        <button class="tab" data-tab="all">
+          <svg class="ic ic-cyan" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15" cy="11" r="1" fill="currentColor"/><circle cx="17.5" cy="13" r="1" fill="currentColor"/></svg>
+          <span>Visas spēles</span>
+          <span id="cntAll" class="badge">0</span>
+        </button>
+        <button class="tab" data-tab="platforms">
+          <svg class="ic ic-violet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>Platformas</span>
+          <span id="cntPlat" class="badge">0</span>
+        </button>
+        <button class="tab tab-opt" data-tab="optimize">
+          <svg class="ic ic-emerald" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Optimizēt PC</span>
+        </button>
       </div>
 
       <div id="filterBar" class="filter-bar">
-        <input id="searchInput" type="search" placeholder="Meklēt spēli, kolekciju… (/)" />
-        <select id="modelFilter" title="Filtrēt pēc AI modeļa">
+        <div class="search-box">
+          <svg class="ic search-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="searchInput" type="search" placeholder="Meklēt spēli, kolekciju… (/)" />
+        </div>
+        <select id="modelFilter" class="sleek-select" title="Filtrēt pēc AI modeļa">
           <option value="all">Visi modeļi</option>
           <option value="Astra 6.3">Astra 6.3</option>
           <option value="Opus 5.6">Opus 5.6</option>
           <option value="other">Citi modeļi</option>
         </select>
-        <button id="btnMpFilter" class="btn btn-chip" title="Tikai multiplayer spēles">👥 MP</button>
+        <button id="btnMpFilter" class="btn btn-chip" title="Tikai multiplayer spēles">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>MP</span>
+        </button>
       </div>
     </nav>
 
@@ -84,14 +147,20 @@
     <section id="shelfBar" class="shelf-bar">
       <div id="collectionPills" class="collection-pills"></div>
       <div class="view-controls">
-        <select id="sortSelect" title="Kārtošana">
+        <select id="sortSelect" class="sleek-select" title="Kārtošana">
           <option value="curated">Izlases secība</option>
           <option value="newest">Jaunākās pievienotās</option>
           <option value="alpha">Nosaukums (A–Z)</option>
         </select>
         <div class="seg-toggle" title="Skata režīms">
-          <button id="btnViewGrouped" class="seg-btn active" data-view="grouped">▤ Plaukti</button>
-          <button id="btnViewGrid" class="seg-btn" data-view="grid">▦ Režģis</button>
+          <button id="btnViewGrouped" class="seg-btn active" data-view="grouped">
+            <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg>
+            <span>Plaukti</span>
+          </button>
+          <button id="btnViewGrid" class="seg-btn" data-view="grid">
+            <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Režģis</span>
+          </button>
         </div>
       </div>
     </section>
@@ -99,11 +168,17 @@
     <!-- Info Strip for Mani favorīti -->
     <section id="mineBanner" class="mine-banner hidden">
       <div>
-        <strong>Tavs personīgais saraksts</strong> — glabājas tieši tavā pārlūkā. Spied <b>❤️</b> uz jebkuras spēles no <i>Mag Favorites</i> vai pievieno savus atradumus.
+        <strong>Tavs personīgais saraksts</strong> — glabājas tieši tavā pārlūkā. Spied sirsniņu uz jebkuras spēles no <i>Mag Favorites</i> vai pievieno savus atradumus.
       </div>
       <div class="mine-banner-actions">
-        <button id="btnExportMine" class="btn btn-mini">⬇ Eksportēt JSON</button>
-        <button id="btnImportMine" class="btn btn-mini">⬆ Importēt</button>
+        <button id="btnExportMine" class="btn btn-mini">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Eksportēt</span>
+        </button>
+        <button id="btnImportMine" class="btn btn-mini">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Importēt</span>
+        </button>
         <input id="importMineFile" type="file" accept="application/json" class="hidden" />
       </div>
     </section>
@@ -119,7 +194,9 @@
     <div class="modal-card modal-lg">
       <div class="modal-head">
         <h2 id="gameModalTitle">Pievienot savu spēli</h2>
-        <button class="icon-btn" data-close="gameModal">✕</button>
+        <button class="icon-btn" data-close="gameModal" aria-label="Aizvērt">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
       <form id="gameForm" class="modal-form">
         <input type="hidden" id="fId" />
@@ -128,15 +205,15 @@
           <div id="fCoverZone" class="cover-dropzone" tabindex="0">
             <img id="fCoverPreview" class="cover-preview hidden" alt="" />
             <div id="fCoverEmpty" class="cover-empty-hint">
-              <span class="cam-big">📷</span>
+              <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
               <strong>Pievieno ekrānuzņēmumu (neobligāti)</strong>
               <span>Spied <b>Ctrl+V</b> (no Win+Shift+S), ievelc bildi vai izvēlies failu</span>
             </div>
             <input id="fCoverFile" type="file" accept="image/*" class="hidden" />
           </div>
           <div class="cover-editor-actions">
-            <button type="button" id="btnPickCoverFile" class="btn btn-mini">📁 Izvēlēties bildi</button>
-            <button type="button" id="btnRemoveCover" class="btn btn-mini btn-danger-mini hidden">✕ Noņemt bildi</button>
+            <button type="button" id="btnPickCoverFile" class="btn btn-mini">Izvēlēties bildi</button>
+            <button type="button" id="btnRemoveCover" class="btn btn-mini btn-danger-mini hidden">Noņemt bildi</button>
           </div>
         </div>
 
@@ -152,7 +229,7 @@
           </label>
           <label>
             <span>Kolekcija / Plaukts</span>
-            <select id="fCollection"></select>
+            <select id="fCollection" class="sleek-select"></select>
           </label>
         </div>
 
@@ -166,7 +243,7 @@
         <div class="form-row">
           <label>
             <span>AI modelis</span>
-            <select id="fModel">
+            <select id="fModel" class="sleek-select">
               <option value="Astra 6.3">Astra 6.3</option>
               <option value="Opus 5.6">Opus 5.6</option>
               <option value="Gemini">Gemini</option>
@@ -188,11 +265,11 @@
         <div class="checks-row">
           <label class="inline-check">
             <input id="fMineFav" type="checkbox" checked />
-            <span>❤️ Ielikt Manos favorītos</span>
+            <span>Ielikt Manos favorītos</span>
           </label>
           <label class="inline-check">
             <input id="fMp" type="checkbox" />
-            <span>👥 Multiplayer</span>
+            <span>Multiplayer</span>
           </label>
         </div>
 
@@ -201,7 +278,7 @@
         <div class="modal-actions">
           <button type="button" class="btn btn-ghost" data-close="gameModal">Atcelt</button>
           <button type="submit" class="btn btn-secondary">Saglabāt</button>
-          <button type="button" id="btnSaveAndPlay" class="btn btn-play">Saglabāt un spēlēt ▶</button>
+          <button type="button" id="btnSaveAndPlay" class="btn btn-play">Saglabāt un spēlēt</button>
         </div>
       </form>
     </div>
@@ -213,7 +290,9 @@
     <div class="modal-card modal-sm">
       <div class="modal-head">
         <h2>Pievienot savu platformu</h2>
-        <button class="icon-btn" data-close="platModal">✕</button>
+        <button class="icon-btn" data-close="platModal" aria-label="Aizvērt">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
       <form id="platForm" class="modal-form">
         <label>
