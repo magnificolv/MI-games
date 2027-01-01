@@ -1,13 +1,14 @@
 {
   "version": 1,
   "curator": "Magnifico",
-  "updatedAt": "2027-01-01T11:52:22.469Z",
+  "updatedAt": "2027-01-01T17:15:39.827Z",
   "collections": [
     "Hokejs",
     "Braukšana & Sports",
     "Action & Survival",
     "Pasaules & Chill",
-    "FPS"
+    "FPS",
+    "ARPG"
   ],
   "icons": [
     "agentbot.png",
@@ -142,6 +143,23 @@
     }
   ],
   "games": [
+    {
+      "id": "game-myd77pua-uwj7",
+      "title": "Diablogrok5",
+      "url": "https://diablogrok5.com/",
+      "model": "Grok 5",
+      "platform": "diablogrok5.com",
+      "description": "",
+      "tags": [],
+      "multiplayer": false,
+      "magFavorite": true,
+      "following": false,
+      "collection": "ARPG",
+      "cover": "covers/game-myd77pua-uwj7.webp?v=1798820450294",
+      "icon": "game.png",
+      "note": "",
+      "createdAt": "2027-01-01T16:19:47.218Z"
+    },
     {
       "id": "game-myc83di8-khb2",
       "title": "Grand Detour",
