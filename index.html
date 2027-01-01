@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MI-games · AI Spēļu Pults</title>
+  <meta name="description" content="Kurēta AI pārlūka spēļu bibliotēka (Astra 6.3, Opus 5.6 u.c.) ar ekrānuzņēmumiem, Mag Favorites, personīgo sarakstu un PC optimizācijas ceļvedi." />
+  <link rel="icon" type="image/png" href="icons/game.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="icons/game.png" alt="" class="brand-icon" />
+        <div>
+          <h1>MI-games <span class="brand-tag">AI Spēļu Pults</span></h1>
+          <p id="updatedLine" class="subtitle">Kurētās AI pārlūka spēles · Bez instalēšanas</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btnGoOptimize" class="btn btn-opt-pill" title="Chrome & NVIDIA iestatījumi gludākai spēlēšanai">
+          ⚡ Optimizēt PC <span id="optBadge" class="badge">0/8</span>
+        </button>
+        <button id="btnAddGame" class="btn btn-primary">+ Pievienot savu spēli</button>
+      </div>
+    </header>
+
+    <!-- Quick-Add / Quick-Open Bar -->
+    <section class="quick-bar">
+      <div class="quick-input-wrap">
+        <span class="quick-label">Ātrā pievienošana</span>
+        <input id="quickUrl" type="url" placeholder="Ielīmē jebkuras AI spēles linku (Spawn, NeonGameWall, X, Vercel…) un spied Enter" autocomplete="off" />
+      </div>
+      <div class="quick-actions">
+        <button id="btnQuickOpen" class="btn btn-play">▶ Atvērt spēli</button>
+        <button id="btnQuickSave" class="btn btn-secondary">❤️ Manos favorītos</button>
+      </div>
+    </section>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="nav-row">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="mag">⭐ Mag Favorites <span id="cntMag" class="badge">0</span></button>
+        <button class="tab" data-tab="mine">❤️ Mani favorīti <span id="cntMine" class="badge">0</span></button>
+        <button class="tab" data-tab="all">🎮 Visas spēles <span id="cntAll" class="badge">0</span></button>
+        <button class="tab" data-tab="platforms">🌐 Platformas <span id="cntPlat" class="badge">0</span></button>
+        <button class="tab tab-opt" data-tab="optimize">⚡ Optimizēt PC</button>
+      </div>
+
+      <div id="filterBar" class="filter-bar">
+        <input id="searchInput" type="search" placeholder="Meklēt spēli, kolekciju… (/)" />
+        <select id="modelFilter" title="Filtrēt pēc AI modeļa">
+          <option value="all">Visi modeļi</option>
+          <option value="Astra 6.3">Astra 6.3</option>
+          <option value="Opus 5.6">Opus 5.6</option>
+          <option value="other">Citi modeļi</option>
+        </select>
+        <button id="btnMpFilter" class="btn btn-chip" title="Tikai multiplayer spēles">👥 MP</button>
+      </div>
+    </nav>
+
+    <!-- Collection Shelves & View Controls -->
+    <section id="shelfBar" class="shelf-bar">
+      <div id="collectionPills" class="collection-pills"></div>
+      <div class="view-controls">
+        <select id="sortSelect" title="Kārtošana">
+          <option value="curated">Izlases secība</option>
+          <option value="newest">Jaunākās pievienotās</option>
+          <option value="alpha">Nosaukums (A–Z)</option>
+        </select>
+        <div class="seg-toggle" title="Skata režīms">
+          <button id="btnViewGrouped" class="seg-btn active" data-view="grouped">▤ Plaukti</button>
+          <button id="btnViewGrid" class="seg-btn" data-view="grid">▦ Režģis</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Info Strip for Mani favorīti -->
+    <section id="mineBanner" class="mine-banner hidden">
+      <div>
+        <strong>Tavs personīgais saraksts</strong> — glabājas tieši tavā pārlūkā. Spied <b>❤️</b> uz jebkuras spēles no <i>Mag Favorites</i> vai pievieno savus atradumus.
+      </div>
+      <div class="mine-banner-actions">
+        <button id="btnExportMine" class="btn btn-mini">⬇ Eksportēt JSON</button>
+        <button id="btnImportMine" class="btn btn-mini">⬆ Importēt</button>
+        <input id="importMineFile" type="file" accept="application/json" class="hidden" />
+      </div>
+    </section>
+
+    <!-- Main Dynamic Content -->
+    <main id="mainContent"></main>
+    <div id="emptyState" class="empty-state hidden"></div>
+  </div>
+
+  <!-- Add / Edit Personal Game Modal -->
+  <div id="gameModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" data-close="gameModal"></div>
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h2 id="gameModalTitle">Pievienot savu spēli</h2>
+        <button class="icon-btn" data-close="gameModal">✕</button>
+      </div>
+      <form id="gameForm" class="modal-form">
+        <input type="hidden" id="fId" />
+
+        <div class="cover-editor-block">
+          <div id="fCoverZone" class="cover-dropzone" tabindex="0">
+            <img id="fCoverPreview" class="cover-preview hidden" alt="" />
+            <div id="fCoverEmpty" class="cover-empty-hint">
+              <span class="cam-big">📷</span>
+              <strong>Pievieno ekrānuzņēmumu (neobligāti)</strong>
+              <span>Spied <b>Ctrl+V</b> (no Win+Shift+S), ievelc bildi vai izvēlies failu</span>
+            </div>
+            <input id="fCoverFile" type="file" accept="image/*" class="hidden" />
+          </div>
+          <div class="cover-editor-actions">
+            <button type="button" id="btnPickCoverFile" class="btn btn-mini">📁 Izvēlēties bildi</button>
+            <button type="button" id="btnRemoveCover" class="btn btn-mini btn-danger-mini hidden">✕ Noņemt bildi</button>
+          </div>
+        </div>
+
+        <label>
+          <span>Spēles links *</span>
+          <input id="fUrl" type="url" required placeholder="https://spawn.co/... vai jebkurš spēles URL" />
+        </label>
+
+        <div class="form-row">
+          <label>
+            <span>Nosaukums (tukšs = uzminēs pats)</span>
+            <input id="fTitle" type="text" placeholder="piem., Beer League 27" />
+          </label>
+          <label>
+            <span>Kolekcija / Plaukts</span>
+            <select id="fCollection"></select>
+          </label>
+        </div>
+
+        <div id="newColInlineWrap" class="hidden">
+          <label>
+            <span>Jaunas kolekcijas nosaukums</span>
+            <input id="fNewCollection" type="text" placeholder="piem., Stratēģija, Kosmoss…" />
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>
+            <span>AI modelis</span>
+            <select id="fModel">
+              <option value="Astra 6.3">Astra 6.3</option>
+              <option value="Opus 5.6">Opus 5.6</option>
+              <option value="Gemini">Gemini</option>
+              <option value="Grok 5">Grok 5</option>
+              <option value="Cits AI">Cits AI</option>
+            </select>
+          </label>
+          <label>
+            <span>Platforma (automātiski no linka)</span>
+            <input id="fPlatform" type="text" placeholder="Spawn.co, Tesana, Vercel…" />
+          </label>
+        </div>
+
+        <label>
+          <span>Tava piezīme</span>
+          <input id="fNote" type="text" placeholder="Kas šajā spēlē ir foršs?" />
+        </label>
+
+        <div class="checks-row">
+          <label class="inline-check">
+            <input id="fMineFav" type="checkbox" checked />
+            <span>❤️ Ielikt Manos favorītos</span>
+          </label>
+          <label class="inline-check">
+            <input id="fMp" type="checkbox" />
+            <span>👥 Multiplayer</span>
+          </label>
+        </div>
+
+        <div class="icon-picker-box" id="gameIconPicker"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="gameModal">Atcelt</button>
+          <button type="submit" class="btn btn-secondary">Saglabāt</button>
+          <button type="button" id="btnSaveAndPlay" class="btn btn-play">Saglabāt un spēlēt ▶</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Personal Platform Modal -->
+  <div id="platModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" data-close="platModal"></div>
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h2>Pievienot savu platformu</h2>
+        <button class="icon-btn" data-close="platModal">✕</button>
+      </div>
+      <form id="platForm" class="modal-form">
+        <label>
+          <span>Platformas links *</span>
+          <input id="pUrl" type="url" required placeholder="https://..." />
+        </label>
+        <div class="form-row">
+          <label>
+            <span>Nosaukums</span>
+            <input id="pName" type="text" placeholder="piem., VibeArcade" />
+          </label>
+          <label>
+            <span>Birka</span>
+            <input id="pBadge" type="text" placeholder="Platforma" />
+          </label>
+        </div>
+        <label>
+          <span>Apraksts</span>
+          <input id="pDesc" type="text" placeholder="Ko šeit var atrast?" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="platModal">Atcelt</button>
+          <button type="submit" class="btn btn-primary">Pievienot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
