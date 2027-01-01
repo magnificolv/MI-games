@@ -1,7 +1,7 @@
 {
   "version": 1,
   "curator": "Magnifico",
-  "updatedAt": "2027-01-01T17:15:39.827Z",
+  "updatedAt": "2027-01-01T20:59:03.115Z",
   "collections": [
     "Hokejs",
     "Braukšana & Sports",
@@ -143,6 +143,23 @@
     }
   ],
   "games": [
+    {
+      "id": "game-mydgx7qh-ke8z",
+      "title": "Game",
+      "url": "https://game.teknium.io/",
+      "model": "Cits AI",
+      "platform": "game.teknium.io",
+      "description": "",
+      "tags": [],
+      "multiplayer": false,
+      "magFavorite": true,
+      "following": false,
+      "collection": "Action & Survival",
+      "cover": "covers/game-mydgx7qh-ke8z.webp?v=1798836775401",
+      "icon": "game.png",
+      "note": "nezinams modelis",
+      "createdAt": "2027-01-01T20:51:33.353Z"
+    },
     {
       "id": "game-myd77pua-uwj7",
       "title": "Diablogrok5",
